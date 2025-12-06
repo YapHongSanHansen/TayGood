@@ -446,6 +446,26 @@ async def get_receipt(receipt_id: int, current_user: User = Depends(get_current_
         }
     }
 
+@app.delete("/api/receipts/{receipt_id}")
+async def delete_receipt(receipt_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Delete a receipt"""
+    receipt = db.query(Receipt).filter(
+        Receipt.id == receipt_id,
+        Receipt.user_id == current_user.id
+    ).first()
+    
+    if not receipt:
+        raise HTTPException(status_code=404, detail="Receipt not found")
+    
+    # Simply delete the receipt (bill splits are separate entities)
+    db.delete(receipt)
+    db.commit()
+    
+    return {
+        "success": True,
+        "message": "Receipt deleted successfully"
+    }
+
 # Friends endpoints
 @app.post("/api/friends")
 async def add_friend(
