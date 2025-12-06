@@ -1,0 +1,14 @@
+{
+  "name": "ryt-bank-app",
+  "version": "1.0.0",
+  "description": "Ryt Bank - AI-Powered Banking App with Receipt OCR and Bill Splitting",
+  "main": "index.js",
+  "scripts": {
+    "start": "python main.py",
+    "dev": "python main.py",
+    "install-deps": "pip install -r requirements.txt"
+  },
+  "keywords": ["banking", "fintech", "ryt-bank"],
+  "author": "",
+  "license": "MIT"
+}

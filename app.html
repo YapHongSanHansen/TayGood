@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ryt Bank - Smart Banking</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'ryt-blue': '#2563eb',
+                        'ryt-purple': '#7c3aed',
+                        'ryt-teal': '#14b8a6',
+                        'ryt-pink': '#ec4899',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'ryt': '20px',
+                        'ryt-lg': '24px',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="app.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Phone Frame Container -->
+    <div class="phone-frame">
+        <div class="phone-screen">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="logo-section">
+                <div class="logo">Ryt</div>
+                <p class="tagline">Smart Banking, Simplified</p>
+            </div>
+            <form id="loginForm" class="auth-form">
+                <h2>Welcome Back</h2>
+                <div class="input-group">
+                    <input type="text" id="loginUsername" placeholder="Username" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-primary">Sign In</button>
+                <p class="auth-link">Don't have an account? <a href="#" onclick="event.preventDefault(); showScreen('registerScreen'); return false;">Sign Up</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Screen -->
+    <div id="registerScreen" class="screen">
+        <div class="login-container">
+            <div class="logo-section">
+                <div class="logo">Ryt</div>
+                <p class="tagline">Join Ryt Bank Today</p>
+            </div>
+            <form id="registerForm" class="auth-form">
+                <h2>Create Account</h2>
+                <div class="input-group">
+                    <input type="text" id="regUsername" placeholder="Username" required>
+                </div>
+                <div class="input-group">
+                    <input type="email" id="regEmail" placeholder="Email" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="regPassword" placeholder="Password" required>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="regFullName" placeholder="Full Name" required>
+                </div>
+                <button type="submit" class="btn-primary">Create Account</button>
+                <p class="auth-link">Already have an account? <a href="#" onclick="event.preventDefault(); showScreen('loginScreen'); return false;">Sign In</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appScreen" class="screen">
+        <!-- Header -->
+        <header class="bg-gradient-to-br from-blue-600 via-blue-700 to-purple-600 text-white relative overflow-hidden">
+            <div class="absolute inset-0 bg-black/5"></div>
+            <div class="relative px-5 pt-12 pb-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="w-11 h-11 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white font-semibold text-lg" id="headerInitials">U</div>
+                    <button onclick="showTab('receipts'); uploadReceipt()" class="flex-1 mx-3 px-4 py-2.5 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center gap-2 text-white font-semibold text-sm hover:bg-white/30 transition-all active:scale-95">
+                        <span class="w-5 h-5 rounded-full bg-white text-ryt-blue flex items-center justify-center text-xs font-bold">+</span>
+                        <span>Ask Ryt AI</span>
+                    </button>
+                    <button onclick="showNotifications()" class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white text-xl hover:bg-white/30 transition-all active:scale-95">🔔</button>
+                </div>
+                <div class="bg-white rounded-ryt-lg p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm text-slate-600 font-medium">Total balance</span>
+                        <button class="text-slate-400 hover:text-slate-600 transition-colors">👁️</button>
+                    </div>
+                    <h1 class="text-4xl font-bold text-slate-900 mb-2 tracking-tight">RM<span id="userBalance">0.00</span></h1>
+                    <p class="text-xs text-slate-500">Interest earned <span id="interestAmount" class="font-semibold text-slate-700">RM 0.00</span></p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-slate-800 flex justify-around items-center py-3 px-2 rounded-t-3xl shadow-2xl z-50">
+            <button class="nav-item flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all active:scale-95 bg-white/10" onclick="showTab('home')">
+                <span class="text-2xl">🏠</span>
+                <span class="text-xs font-medium text-white" data-i18n="home">Home</span>
+            </button>
+            <button class="nav-item flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all active:scale-95" onclick="showTab('receipts')">
+                <span class="text-2xl">🧾</span>
+                <span class="text-xs font-medium text-slate-400" data-i18n="receipts">Receipts</span>
+            </button>
+            <button class="nav-item flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all active:scale-95" onclick="showTab('friends')">
+                <span class="text-2xl">👥</span>
+                <span class="text-xs font-medium text-slate-400" data-i18n="friends">Friends</span>
+            </button>
+            <button class="nav-item flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all active:scale-95" onclick="showTab('profile')">
+                <span class="text-2xl">👤</span>
+                <span class="text-xs font-medium text-slate-400" data-i18n="profile">Profile</span>
+            </button>
+        </nav>
+
+        <!-- Home Tab -->
+        <div id="homeTab" class="tab-content active px-5 pb-24">
+            <!-- Quick Actions -->
+            <div class="flex justify-around items-end mb-8 mt-6">
+                <div class="flex flex-col items-center gap-2">
+                    <button onclick="showTab('receipts'); uploadReceipt()" class="w-16 h-16 rounded-full bg-white shadow-lg flex items-center justify-center text-3xl hover:scale-110 transition-transform active:scale-95">
+                        📸
+                    </button>
+                    <span class="text-xs font-medium text-slate-700">Scan</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <button onclick="showTab('friends')" class="w-16 h-16 rounded-full bg-white shadow-lg flex items-center justify-center text-3xl hover:scale-110 transition-transform active:scale-95">
+                        💰
+                    </button>
+                    <span class="text-xs font-medium text-slate-700">Add money</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <button onclick="showPaymentRequests()" class="w-16 h-16 rounded-full bg-white shadow-lg flex items-center justify-center text-3xl hover:scale-110 transition-transform active:scale-95">
+                        📥
+                    </button>
+                    <span class="text-xs font-medium text-slate-700">Receive</span>
+                </div>
+                <div class="flex flex-col items-center gap-2">
+                    <button onclick="showTab('friends')" class="w-16 h-16 rounded-full bg-white shadow-lg flex items-center justify-center text-3xl hover:scale-110 transition-transform active:scale-95">
+                        💸
+                    </button>
+                    <span class="text-xs font-medium text-slate-700">Transfer</span>
+                </div>
+            </div>
+
+            <!-- Promotional Cards -->
+            <div class="flex gap-3 mb-6 overflow-x-auto pb-2 -mx-5 px-5 scrollbar-hide">
+                <div class="min-w-[280px] bg-gradient-to-br from-teal-500 to-teal-600 rounded-ryt-lg p-5 text-white shadow-xl">
+                    <h4 class="text-lg font-semibold mb-2">Ryt PayLater</h4>
+                    <p class="text-3xl font-bold mb-1">RM 1,434.20</p>
+                    <p class="text-sm opacity-90 mt-3 font-medium">View details ></p>
+                </div>
+                <div class="min-w-[280px] bg-gradient-to-br from-pink-500 to-pink-600 rounded-ryt-lg p-5 text-white shadow-xl">
+                    <h4 class="text-lg font-semibold mb-2">Pay via Ryt AI</h4>
+                    <p class="text-2xl font-bold mb-1">Smart payments</p>
+                    <p class="text-sm opacity-90 mt-3 font-medium">Learn more ></p>
+                </div>
+            </div>
+
+            <!-- Do More Section -->
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-slate-900 mb-4">Do more.</h3>
+                <div class="flex gap-3 overflow-x-auto pb-2 -mx-5 px-5 scrollbar-hide">
+                    <div class="min-w-[120px] bg-white rounded-ryt p-5 shadow-md flex flex-col items-center gap-3 hover:shadow-lg transition-shadow">
+                        <div class="text-3xl">🤖</div>
+                        <div class="text-xs font-medium text-slate-700 text-center leading-tight">Pay bills with Ryt AI</div>
+                    </div>
+                    <div class="min-w-[120px] bg-white rounded-ryt p-5 shadow-md flex flex-col items-center gap-3 hover:shadow-lg transition-shadow">
+                        <div class="text-3xl">📸</div>
+                        <div class="text-xs font-medium text-slate-700 text-center leading-tight">Snap and pay</div>
+                    </div>
+                    <div class="min-w-[120px] bg-white rounded-ryt p-5 shadow-md flex flex-col items-center gap-3 hover:shadow-lg transition-shadow">
+                        <div class="text-3xl">⏰</div>
+                        <div class="text-xs font-medium text-slate-700 text-center leading-tight">Scheduled transfers</div>
+                    </div>
+                    <div class="min-w-[120px] bg-white rounded-ryt p-5 shadow-md flex flex-col items-center gap-3 hover:shadow-lg transition-shadow">
+                        <div class="text-3xl">🔒</div>
+                        <div class="text-xs font-medium text-slate-700 text-center leading-tight">Ryt Secu</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div>
+                <h3 class="text-xl font-bold text-slate-900 mb-4">Recent Transactions</h3>
+                <div id="transactionsList" class="space-y-3">
+                    <!-- Transactions will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Receipts Tab -->
+        <div id="receiptsTab" class="tab-content px-5 pb-24">
+            <div class="flex items-center justify-between mb-6 pt-4">
+                <h2 class="text-2xl font-bold text-slate-900" data-i18n="myReceipts">My Receipts</h2>
+                <button onclick="uploadReceipt()" class="w-11 h-11 rounded-ryt bg-gradient-to-br from-ryt-blue to-ryt-purple text-white flex items-center justify-center text-xl shadow-lg hover:shadow-xl transition-all active:scale-95">📸</button>
+            </div>
+            <div id="receiptsList" class="space-y-3">
+                <!-- Receipts will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Receipt Details & Split Tab -->
+        <div id="receiptSplitTab" class="tab-content px-5 pb-24">
+            <div class="flex items-center justify-between mb-6 pt-4">
+                <button onclick="goBackToReceipts()" class="w-11 h-11 rounded-ryt bg-white shadow-md flex items-center justify-center text-xl hover:shadow-lg transition-all active:scale-95">←</button>
+                <h2 class="text-2xl font-bold text-slate-900" data-i18n="splitBill">Split Bill</h2>
+                <div class="flex gap-2">
+                    <button class="px-3 py-1.5 rounded-lg text-xs font-medium bg-ryt-blue text-white" onclick="setLanguage('en')">EN</button>
+                    <button class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-200 text-slate-700" onclick="setLanguage('zh')">中文</button>
+                    <button class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-200 text-slate-700" onclick="setLanguage('ms')">MS</button>
+                </div>
+            </div>
+            
+            <!-- Receipt Summary -->
+            <div id="receiptSummary" class="bg-white rounded-ryt-lg p-6 mb-6 shadow-md">
+                <div class="mb-5">
+                    <h3 id="receiptMerchantName" class="text-xl font-bold text-slate-900 mb-1" data-i18n="merchant">Merchant</h3>
+                    <p id="receiptDate" class="text-sm text-slate-500" data-i18n="date">Date</p>
+                </div>
+                <div class="space-y-3 pt-5 border-t border-slate-200">
+                    <div class="flex justify-between items-center">
+                        <span class="text-base text-slate-700" data-i18n="subtotal">Subtotal</span>
+                        <span id="receiptSubtotal" class="text-base font-semibold text-slate-900">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-base text-slate-700" data-i18n="tax">Tax</span>
+                        <div class="flex items-center gap-2">
+                            <span id="receiptTax" class="text-base font-semibold text-slate-900">$0.00</span>
+                            <span id="receiptTaxPercent" class="text-sm text-slate-500">(0%)</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center pt-3 border-t border-slate-200">
+                        <span class="text-xl font-bold text-slate-900" data-i18n="total">Total</span>
+                        <span id="receiptTotal" class="text-2xl font-bold bg-gradient-to-r from-ryt-blue to-ryt-purple bg-clip-text text-transparent">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Receipt Location Map -->
+            <div id="receiptMapContainer" class="mb-6" style="display: none;">
+                <h3 class="text-xl font-bold text-slate-900 mb-4" data-i18n="location">Location</h3>
+                <p id="receiptAddress" class="text-sm text-slate-500 mb-3"></p>
+                <div id="receiptMap" class="w-full h-[300px] rounded-ryt-lg overflow-hidden shadow-md"></div>
+            </div>
+
+            <!-- Items Assignment -->
+            <div class="mb-6">
+                <h3 class="text-xl font-bold text-slate-900 mb-4" data-i18n="assignItems">Assign Items to Friends</h3>
+                <div id="itemsAssignmentList" class="space-y-4">
+                    <!-- Items will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Split Summary -->
+            <div id="splitSummary" class="bg-white rounded-ryt-lg p-6 shadow-md" style="display: none;">
+                <h3 class="text-xl font-bold text-slate-900 mb-4" data-i18n="splitSummary">Split Summary</h3>
+                <div id="splitSummaryList" class="space-y-3 mb-6"></div>
+                <button onclick="requestPayments()" class="w-full py-4 rounded-ryt bg-gradient-to-r from-ryt-blue to-ryt-purple text-white font-semibold shadow-lg hover:shadow-xl transition-all active:scale-[0.98]" data-i18n="requestPayment">Request Payment</button>
+            </div>
+        </div>
+
+
+        <!-- Friends Tab -->
+        <div id="friendsTab" class="tab-content px-5 pb-24">
+            <div class="flex items-center justify-between mb-6 pt-4">
+                <h2 class="text-2xl font-bold text-slate-900">My Friends</h2>
+                <button onclick="showAddFriend()" class="w-11 h-11 rounded-ryt bg-gradient-to-br from-ryt-blue to-ryt-purple text-white flex items-center justify-center text-xl shadow-lg hover:shadow-xl transition-all active:scale-95">+</button>
+            </div>
+            <div id="friendsList" class="space-y-3">
+                <!-- Friends will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Profile Tab -->
+        <div id="profileTab" class="tab-content px-5 pb-24">
+            <div class="bg-white rounded-ryt-lg p-8 text-center mb-6 shadow-md mt-4">
+                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-ryt-blue to-ryt-purple text-white flex items-center justify-center font-bold text-4xl mx-auto mb-5 shadow-lg">
+                    <span id="profileInitials">U</span>
+                </div>
+                <h2 id="profileName" class="text-2xl font-bold text-slate-900 mb-2">User Name</h2>
+                <p id="profileEmail" class="text-sm text-slate-500">user@example.com</p>
+            </div>
+            <div class="space-y-3">
+                <button onclick="showTransactions()" class="w-full bg-white rounded-ryt-lg p-5 flex items-center gap-4 shadow-md hover:shadow-lg transition-all active:scale-[0.98] text-left">
+                    <span class="text-2xl">📊</span>
+                    <span class="flex-1 font-medium text-slate-900" data-i18n="allTransactions">All Transactions</span>
+                    <span class="text-slate-400">→</span>
+                </button>
+                <button onclick="showPaymentRequests()" class="w-full bg-white rounded-ryt-lg p-5 flex items-center gap-4 shadow-md hover:shadow-lg transition-all active:scale-[0.98] text-left">
+                    <span class="text-2xl">💰</span>
+                    <span class="flex-1 font-medium text-slate-900" data-i18n="paymentRequests">Payment Requests</span>
+                    <span class="text-slate-400">→</span>
+                </button>
+                <button onclick="showSettings()" class="w-full bg-white rounded-ryt-lg p-5 flex items-center gap-4 shadow-md hover:shadow-lg transition-all active:scale-[0.98] text-left">
+                    <span class="text-2xl">⚙️</span>
+                    <span class="flex-1 font-medium text-slate-900" data-i18n="settings">Settings</span>
+                    <span class="text-slate-400">→</span>
+                </button>
+                <button onclick="logout()" class="w-full bg-white rounded-ryt-lg p-5 flex items-center gap-4 shadow-md hover:shadow-lg transition-all active:scale-[0.98] text-left">
+                    <span class="text-2xl">🚪</span>
+                    <span class="flex-1 font-medium text-slate-900" data-i18n="logout">Logout</span>
+                    <span class="text-slate-400">→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Payment Requests Tab -->
+        <div id="paymentRequestsTab" class="tab-content px-5 pb-24">
+            <div class="flex items-center gap-3 mb-6 pt-4">
+                <button onclick="showTab('profile')" class="w-11 h-11 rounded-ryt bg-white shadow-md flex items-center justify-center text-xl hover:shadow-lg transition-all active:scale-95">←</button>
+                <h2 class="text-2xl font-bold text-slate-900" data-i18n="paymentRequests">Payment Requests</h2>
+            </div>
+            <div id="paymentRequestsList" class="space-y-3">
+                <!-- Payment requests will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="receiptUploadModal" class="modal fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden p-5">
+        <div class="bg-white rounded-ryt-lg p-6 max-w-md w-full shadow-2xl">
+            <h3 class="text-2xl font-bold text-slate-900 mb-5">Upload Receipt</h3>
+            <input type="file" id="receiptFileInput" accept="image/*" class="hidden">
+            <button onclick="document.getElementById('receiptFileInput').click()" class="w-full py-4 rounded-ryt bg-gradient-to-r from-ryt-blue to-ryt-purple text-white font-semibold shadow-lg hover:shadow-xl transition-all active:scale-[0.98] mb-3">Choose Image</button>
+            <div id="receiptPreview" class="hidden mt-5">
+                <img id="previewImage" class="w-full rounded-ryt mb-3">
+                <button onclick="processReceipt()" class="w-full py-4 rounded-ryt bg-gradient-to-r from-ryt-blue to-ryt-purple text-white font-semibold shadow-lg hover:shadow-xl transition-all active:scale-[0.98] mb-3">Process Receipt</button>
+            </div>
+            <button onclick="closeModal('receiptUploadModal')" class="w-full py-3 rounded-ryt bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-all active:scale-[0.98]">Cancel</button>
+        </div>
+    </div>
+
+    <div id="addFriendModal" class="modal fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden p-5">
+        <div class="bg-white rounded-ryt-lg p-6 max-w-md w-full shadow-2xl">
+            <h3 class="text-2xl font-bold text-slate-900 mb-5">Add Friend</h3>
+            <input type="text" id="friendUsernameInput" placeholder="Enter username" class="w-full px-4 py-3 rounded-ryt border-2 border-slate-200 focus:border-ryt-blue focus:outline-none mb-4">
+            <button onclick="addFriend()" class="w-full py-4 rounded-ryt bg-gradient-to-r from-ryt-blue to-ryt-purple text-white font-semibold shadow-lg hover:shadow-xl transition-all active:scale-[0.98] mb-3">Add Friend</button>
+            <button onclick="closeModal('addFriendModal')" class="w-full py-3 rounded-ryt bg-slate-100 text-slate-700 font-medium hover:bg-slate-200 transition-all active:scale-[0.98]">Cancel</button>
+        </div>
+    </div>
+
+    <div id="mapModal" class="modal">
+        <div class="modal-content" style="height: 80vh;">
+            <h3>Location</h3>
+            <div id="map" style="width: 100%; height: 400px; border-radius: 8px; margin-top: 10px;"></div>
+            <button class="btn-secondary" onclick="closeModal('mapModal')">Close</button>
+        </div>
+    </div>
+
+    </div>
+    </div>
+    <!-- End Phone Frame -->
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
